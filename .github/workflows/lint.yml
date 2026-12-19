@@ -1,0 +1,37 @@
+name: Lint Tap
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  style:
+    name: Validate Casks and Formulas
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout tap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check Ruby syntax and Homebrew style
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(Casks/*.rb Formula/*.rb)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No Casks or Formulas published yet; nothing to lint."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "Syntax check: $file"
+            ruby -c "$file"
+          done
+          brew style "${files[@]}"

@@ -1,0 +1,16 @@
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Never commit release artifacts or checksum downloads
+*.dmg
+*.pkg
+*.zip
+*.tar.gz
+*.tgz
+*.sha256

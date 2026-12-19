@@ -1,0 +1,38 @@
+# Generic Homebrew Cask template for macOS desktop apps.
+# Copy to Casks/<token>.rb and fill in release metadata.
+
+cask "<token>" do
+  version "0.1.0"
+  sha256 "REPLACE_WITH_ARTIFACT_SHA256"
+
+  url "https://github.com/marcotag93/<repo>/releases/download/v#{version}/<artifact>.dmg",
+      verified: "github.com/marcotag93/<repo>/"
+  name "<App Name>"
+  desc "<Concise description under 80 chars without trailing period>"
+  homepage "https://github.com/marcotag93/<repo>"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  # Uncomment if the app manages its own updates:
+  # auto_updates true
+  # Uncomment if Apple Silicon only:
+  # depends_on arch: :arm64
+
+  app "<App Name>.app"
+  # Optional CLI wrapper exposed on PATH:
+  # binary "#{appdir}/<App Name>.app/Contents/MacOS/<Binary>", target: "<token>"
+
+  zap trash: [
+    "~/Library/Caches/<App Name>",
+    "~/Library/Preferences/<bundle-id>.plist",
+  ]
+
+  caveats <<~EOS
+    If this application is not notarized with an Apple Developer ID, approve it
+    on first launch in System Settings -> Privacy & Security -> Open Anyway, or run:
+      xattr -dr com.apple.quarantine "#{appdir}/<App Name>.app"
+  EOS
+end
