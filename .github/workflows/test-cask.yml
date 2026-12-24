@@ -29,7 +29,7 @@ jobs:
           sw_vers
           brew --version
 
-      - name: Tap repository and check livecheck
+      - name: Install Cask via Homebrew (real user command)
         shell: bash
         env:
           CASK: ${{ inputs.cask }}
@@ -41,17 +41,16 @@ jobs:
               exit 1
               ;;
           esac
-          brew tap marcotag93/tap "https://github.com/${GITHUB_REPOSITORY}.git"
-          brew info --cask "marcotag93/tap/${CASK}"
-          brew livecheck --cask "marcotag93/tap/${CASK}"
+          brew install --cask "marcotag93/tap/${CASK}"
 
-      - name: Install Cask via Homebrew
+      - name: Verify Cask metadata and livecheck
         shell: bash
         env:
           CASK: ${{ inputs.cask }}
         run: |
           set -euo pipefail
-          brew install --cask "marcotag93/tap/${CASK}"
+          brew info --cask "marcotag93/tap/${CASK}"
+          brew livecheck --cask "marcotag93/tap/${CASK}"
 
       - name: Verify installed app, Gatekeeper xattr, and CLI
         shell: bash
