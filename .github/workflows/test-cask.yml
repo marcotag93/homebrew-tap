@@ -1,0 +1,118 @@
+name: Test Cask Install
+
+on:
+  workflow_dispatch:
+    inputs:
+      cask:
+        description: "Cask token in Casks/ to install and verify"
+        required: false
+        default: "tractedit"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test-cask:
+    name: Install and verify Cask (macOS Apple Silicon)
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Verify Apple Silicon runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          arch="$(uname -m)"
+          echo "Runner arch: $arch"
+          test "$arch" = "arm64"
+          sw_vers
+          brew --version
+
+      - name: Tap repository and check livecheck
+        shell: bash
+        env:
+          CASK: ${{ inputs.cask }}
+        run: |
+          set -euo pipefail
+          case "$CASK" in
+            *[!a-z0-9-]*)
+              echo "Invalid cask token: $CASK" >&2
+              exit 1
+              ;;
+          esac
+          brew tap marcotag93/tap "https://github.com/${GITHUB_REPOSITORY}.git"
+          brew info --cask "marcotag93/tap/${CASK}"
+          brew livecheck --cask "marcotag93/tap/${CASK}"
+
+      - name: Install Cask via Homebrew
+        shell: bash
+        env:
+          CASK: ${{ inputs.cask }}
+        run: |
+          set -euo pipefail
+          brew install --cask "marcotag93/tap/${CASK}"
+
+      - name: Verify installed app, Gatekeeper xattr, and CLI
+        shell: bash
+        env:
+          CASK: ${{ inputs.cask }}
+        run: |
+          set -euo pipefail
+          if [ "$CASK" = "tractedit" ]; then
+            test -d "/Applications/TractEdit.app"
+            bin_path="$(brew --prefix)/bin/tractedit"
+            test -L "$bin_path"
+            ls -la "$bin_path"
+
+            echo "--- Quarantine attributes before manual approval ---"
+            xattr -l "/Applications/TractEdit.app" || true
+
+            # Simulate the manual Gatekeeper approval documented in caveats
+            xattr -dr com.apple.quarantine "/Applications/TractEdit.app" || true
+
+            echo "--- CLI --version ---"
+            version_out="$(tractedit --version)"
+            echo "$version_out"
+            grep -F "Version: " <<< "$version_out"
+            grep -F "https://tractedit.org" <<< "$version_out"
+
+            echo "--- CLI --help ---"
+            help_out="$(tractedit --help)"
+            grep -F -- "--convert-to" <<< "$help_out"
+            grep -F "https://tractedit.org/reference/" <<< "$help_out"
+
+            echo "--- Headless conversion smoke test ---"
+            tmp_dir="$(mktemp -d)"
+            trap 'rm -rf "$tmp_dir"' EXIT
+            cat > "$tmp_dir/sample.vtk" <<'VTK'
+          # vtk DataFile Version 3.0
+          TractEdit Homebrew smoke test
+          ASCII
+          DATASET POLYDATA
+          POINTS 3 float
+          0.0 0.0 0.0
+          1.0 0.0 0.0
+          2.0 1.0 0.0
+          LINES 1 4
+          3 0 1 2
+          VTK
+            tractedit "$tmp_dir/sample.vtk" --convert-to "$tmp_dir/sample.tck"
+            test -s "$tmp_dir/sample.tck"
+            ls -la "$tmp_dir/sample.tck"
+          fi
+
+      - name: Uninstall and zap Cask
+        if: always()
+        shell: bash
+        env:
+          CASK: ${{ inputs.cask }}
+        run: |
+          set -euo pipefail
+          if brew list --cask "marcotag93/tap/${CASK}" >/dev/null 2>&1; then
+            brew uninstall --cask --zap "marcotag93/tap/${CASK}"
+          fi
+          if [ "$CASK" = "tractedit" ]; then
+            test ! -d "/Applications/TractEdit.app"
+            test ! -e "$(brew --prefix)/bin/tractedit"
+          fi
