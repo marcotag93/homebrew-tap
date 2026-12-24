@@ -6,11 +6,10 @@ cask "tractedit" do
   version "3.8.0"
   sha256 "REPLACE_WITH_DMG_SHA256"
 
-  url "https://github.com/marcotag93/TractEdit/releases/download/v#{version}/TractEdit-#{version}-macos-arm64.dmg",
-      verified: "github.com/marcotag93/TractEdit/"
+  url "https://github.com/marcotag93/TractEdit/releases/download/v#{version}/TractEdit-#{version}-macos-arm64.dmg"
   name "TractEdit"
   desc "Interactive virtual dissection of diffusion MRI tractography"
-  homepage "https://tractedit.org"
+  homepage "https://tractedit.org/"
 
   livecheck do
     url :url

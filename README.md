@@ -32,7 +32,7 @@ brew uninstall --cask <app>
 
 | Package | Kind | Status | Install command |
 | --- | --- | --- | --- |
-| *(none published yet)* | — | — | Published Casks and Formulas will be listed here after release. |
+| [TractEdit](https://tractedit.org/) | Cask (macOS Apple Silicon) | `3.8.0` | `brew install --cask marcotag93/tap/tractedit` |
 
 ## macOS Gatekeeper Notice
 
