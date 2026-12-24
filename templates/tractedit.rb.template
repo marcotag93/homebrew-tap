@@ -18,6 +18,7 @@ cask "tractedit" do
 
   auto_updates true
   depends_on arch: :arm64
+  depends_on :macos
 
   app "TractEdit.app"
   binary "#{appdir}/TractEdit.app/Contents/MacOS/TractEdit", target: "tractedit"
